@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management System</title>
+    <!-- Beautiful Google Fonts integration -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================================
+           MODERN CSS RESET & VARIABLE DESIGN STYLING
+           ======================================================== */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #6b7280;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --background-color: #f3f4f6;
+            --surface-color: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Main Workspace Grid: Form (Left/Top) & List (Right/Bottom) */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 768px) {
+            .workspace-grid {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        /* Card Elements */
+        .card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Interactive Forms and Fields */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.25rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+            margin-top: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        /* Toast Notifications system */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: #1f2937;
+            color: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: var(--transition);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background-color: var(--success-color); }
+        .toast.error { background-color: var(--danger-color); }
+
+        /* Dynamic Product Grid / Cards UI */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 1024px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: var(--primary-color);
+            padding: 0.25rem 0.6rem;
+            border-radius: 50px;
+            width: fit-content;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.75rem;
+        }
+
+        .btn-action {
+            padding: 0.45rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            flex: 1;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit {
+            background-color: #f3f4f6;
+            color: var(--text-main);
+        }
+
+        .btn-edit:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-delete {
+            background-color: #fef2f2;
+            color: var(--danger-color);
+        }
+
+        .btn-delete:hover {
+            background-color: #fee2e2;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--secondary-color);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Toast Notification Panel -->
+        <div id="toast" class="toast"></div>
+
+        <header>
+            <h1>Product Hub</h1>
+            <p>Your centralized CRUD Dashboard to manage items, inventories, and stock categories</p>
+        </header>
+
+        <main class="workspace-grid">
+            <!-- Sidebar: Add / Edit Product Dynamic Form Form -->
+            <section class="card">
+                <h2 id="form-title" class="card-title">Add New Product</h2>
+                <form id="product-form">
+                    <!-- Hidden field to check if we are updating an existing ID -->
+                    <input type="hidden" id="product-id">
+
+                    <div class="form-group">
+                        <label for="name">Product Name *</label>
+                        <input type="text" id="name" class="form-control" placeholder="e.g. Smart Watch" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price ($) *</label>
+                        <input type="number" id="price" class="form-control" placeholder="e.g. 49.99" step="0.01" min="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <input type="text" id="category" class="form-control" placeholder="e.g. Wearables" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" class="form-control" placeholder="Provide a brief summary of specifications..." required></textarea>
+                    </div>
+
+                    <button type="submit" id="btn-submit" class="btn btn-primary">Save Product</button>
+                    <button type="button" id="btn-cancel" class="btn btn-secondary" style="display: none;">Cancel Edit</button>
+                </form>
+            </section>
+
+            <!-- Main Content Area: Active Inventory Products List -->
+            <section class="card">
+                <h2 class="card-title">Active Products</h2>
+                <div id="product-list-container">
+                    <!-- Cards will be populated dynamically from server.js -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================
+         FRONTEND JAVASCRIPT: CONSUMES EXCLUSIVELY FETCH API
+         ======================================================== -->
+    <script>
+        // Define base API host address (relative URI makes deployment seamlessly local/remote)
+        const API_URL = '/api/products';
+
+        // DOM elements reference cache
+        const productForm = document.getElementById('product-form');
+        const productIdInput = document.getElementById('product-id');
+        const nameInput = document.getElementById('name');
+        const priceInput = document.getElementById('price');
+        const categoryInput = document.getElementById('category');
+        const descriptionInput = document.getElementById('description');
+        const formTitle = document.getElementById('form-title');
+        const btnSubmit = document.getElementById('btn-submit');
+        const btnCancel = document.getElementById('btn-cancel');
+        const productListContainer = document.getElementById('product-list-container');
+        const toastEl = document.getElementById('toast');
+
+        // Application state tracker
+        let editMode = false;
+
+        // Initialize App on DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', fetchProducts);
+
+        // ==========================================
+        // 1. NOTIFICATION SYSTEM (TOASTS)
+        // ==========================================
+        function showNotification(message, type = 'success') {
+            toastEl.textContent = message;
+            toastEl.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toastEl.className = 'toast';
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2. READ: FETCH AND RENDER ALL PRODUCTS
+        // ==========================================
+        async function fetchProducts() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("Could not fetch database records.");
+                
+                const data = await response.json();
+                renderProducts(data);
+            } catch (err) {
+                console.error(err);
+                showNotification("Could not retrieve stock. Check backend server connection.", "error");
+            }
+        }
+
+        function renderProducts(products) {
+            productListContainer.innerHTML = ''; // Reset container HTML
+
+            if (products.length === 0) {
+                productListContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <h3>Your inventory is currently empty!</h3>
+                        <p>Fill out the form on the left to add your first product listing.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'product-grid';
+
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="product-header">
+                            <h3 class="product-name">${escapeHTML(product.name)}</h3>
+                            <span class="product-price">$${parseFloat(product.price).toFixed(2)}</span>
+                        </div>
+                        <div class="product-category">${escapeHTML(product.category)}</div>
+                        <p class="product-description">${escapeHTML(product.description)}</p>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-action btn-edit" onclick="setupEdit(${product.id})">✏️ Edit</button>
+                        <button class="btn-action btn-delete" onclick="deleteProduct(${product.id})">🗑️ Delete</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            productListContainer.appendChild(grid);
+        }
+
+        // Helper helper to secure output rendering from potential malicious user inputs (XSS injection prevention)
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // ==========================================
+        // 3. CREATE & UPDATE: HANDLE FORM SUBMISSION
+        // ==========================================
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Prepare validation model from DOM state values
+            const productData = {
+                name: nameInput.value,
+                price: parseFloat(priceInput.value),
+                category: categoryInput.value,
+                description: descriptionInput.value
+            };
+
+            const targetId = productIdInput.value;
+
+            try {
+                let response;
+                if (editMode) {
+                    // Send PUT API Request to update the element
+                    response = await fetch(`${API_URL}/${targetId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(productData)
+                    });
+                } else {
+                    // Send POST API Request to create a new record
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(productData)
+                    });
+                }
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Operation failed.");
+                }
+
+                showNotification(result.message, "success");
+                resetForm();
+                fetchProducts(); // Refresh DOM content automatically
+
+            } catch (err) {
+                console.error(err);
+                showNotification(err.message, "error");
+            }
+        });
+
+        // ==========================================
+        // 4. PREPARE EDIT MODE FIELDS
+        // ==========================================
+        async function setupEdit(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                if (!response.ok) throw new Error("Product data lookup failed.");
+                
+                const product = await response.json();
+
+                // Populate form fields with the product's data
+                productIdInput.value = product.id;
+                nameInput.value = product.name;
+                priceInput.value = product.price;
+                categoryInput.value = product.category;
+                descriptionInput.value = product.description;
+
+                // Adjust Form UX layout headers to represent editing context state
+                formTitle.textContent = "Edit Product Information";
+                btnSubmit.textContent = "Save Changes";
+                btnSubmit.style.backgroundColor = "var(--success-color)";
+                btnCancel.style.display = "block";
+                
+                editMode = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll user up to form on mobile UI layout dynamically
+
+            } catch (err) {
+                console.error(err);
+                showNotification("Could not retrieve product detail specifications.", "error");
+            }
+        }
+
+        // Handle Cancel Edit execution resets
+        btnCancel.addEventListener('click', resetForm);
+
+        function resetForm() {
+            productForm.reset();
+            productIdInput.value = "";
+            formTitle.textContent = "Add New Product";
+            btnSubmit.textContent = "Save Product";
+            btnSubmit.style.backgroundColor = "var(--primary-color)";
+            btnCancel.style.display = "none";
+            editMode = false;
+        }
+
+        // ==========================================
+        // 5. DELETE: REMOVE PRODUCT BY ID
+        // ==========================================
+        async function deleteProduct(id) {
+            if (!confirm("Are you sure you want to permanently delete this product?")) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Could not delete selection.");
+                }
+
+                showNotification(result.message, "success");
+                
+                // If the product being edited is deleted, reset the form
+                if (editMode && productIdInput.value == id) {
+                    resetForm();
+                }
+
+                fetchProducts(); // Re-fetch the updated products list
+            } catch (err) {
+                console.error(err);
+                showNotification(err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>
